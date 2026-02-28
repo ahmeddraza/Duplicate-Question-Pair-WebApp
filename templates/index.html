@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duplicate Question Detector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .page {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px 40px;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            resize: none;
+            height: 72px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-group textarea:focus {
+            border-color: #7c5cfc;
+            box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.2);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 4px 0 16px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .divider span {
+            padding: 0 14px;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-check {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #7c5cfc, #a855f7);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 4px;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(124, 92, 252, 0.4);
+        }
+
+        .btn-check:active {
+            transform: translateY(0);
+        }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 40px;
+        }
+
+        .result-area {
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .waiting {
+            color: rgba(255, 255, 255, 0.18);
+        }
+
+        .waiting .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .waiting h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.22);
+            margin-bottom: 8px;
+        }
+
+        .waiting p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        .result-card {
+            padding: 40px 32px;
+            border-radius: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-card.duplicate {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .result-card.not-duplicate {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .result-card .icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .result-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-card.duplicate h2 {
+            color: #f87171;
+        }
+
+        .result-card.not-duplicate h2 {
+            color: #4ade80;
+        }
+
+        .result-card p {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 16px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- LEFT: Input Form -->
+        <div class="left-panel">
+            <div class="header">
+                <h1>Duplicate Question Detector</h1>
+                <p>Enter two questions to check if they are duplicates</p>
+            </div>
+
+            <form method="POST" action="/predict">
+                <div class="form-group">
+                    <label for="q1">Question 1</label>
+                    <textarea id="q1" name="q1" placeholder="Type your first question here..." required>{{ q1 if q1 }}</textarea>
+                </div>
+
+                <div class="divider"><span>vs</span></div>
+
+                <div class="form-group">
+                    <label for="q2">Question 2</label>
+                    <textarea id="q2" name="q2" placeholder="Type your second question here..." required>{{ q2 if q2 }}</textarea>
+                </div>
+
+                <button type="submit" class="btn-check">Check for Duplicates</button>
+            </form>
+        </div>
+
+        <!-- RIGHT: Result -->
+        <div class="right-panel">
+            <div class="result-area">
+                {% if result is not none %}
+                <div class="result-card {{ 'duplicate' if result == 1 else 'not-duplicate' }}">
+                    <div class="icon">{{ '⚠️' if result == 1 else '✅' }}</div>
+                    <h2>{{ 'Duplicate Questions' if result == 1 else 'Not Duplicate' }}</h2>
+                    <p>{{ 'These questions appear to be duplicates of each other.' if result == 1 else 'These questions appear to be different from each other.' }}</p>
+                </div>
+                {% else %}
+                <div class="waiting">
+                    <div class="icon">🔍</div>
+                    <h2>Awaiting Input</h2>
+                    <p>Submit two questions to see the result here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">Powered by Machine Learning &middot; Quora Question Pairs</div>
+</body>
+</html>
